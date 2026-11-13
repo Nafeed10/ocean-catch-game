@@ -1,0 +1,19 @@
+# --- Java / Spring Boot / Maven / Gradle ---
+target/
+build/
+.gradle/
+.mvn/
+*.class
+*.log
+
+# --- IDE Specific Files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# --- Operating System Files ---
+.DS_Store
+Thumbs.db
