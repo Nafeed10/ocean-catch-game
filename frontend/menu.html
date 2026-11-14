@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean Catch - Main Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+<!-- Main menu hub and session state with AI assistance on event functions -->
+<!-- Ambient Light Rays & Swimming Life -->
+<div class="sunbeams"></div>
+<div class="bubbles-container" id="bubblesContainer"></div>
+<div class="fish fish-1">🐠</div>
+<div class="fish fish-2">🐡</div>
+<div class="fish fish-3">🐬</div>
+<div class="seabed"></div>
+
+<!-- Top Player HUD -->
+<header class="top-bar">
+    <div class="player-pill">
+        <div class="avatar-circle">🤿</div>
+        <span>Diver: <span id="displayUsername">Player</span></span>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-badge">🪙 <span id="displayCoins">0</span></div>
+        <div class="stat-badge">🏆 Best: <span id="displayHighScore">0</span></div>
+    </div>
+</header>
+
+<!-- Main Center Hub -->
+<main class="menu-center">
+    <h1 class="game-logo">Ocean Catch</h1>
+    <div class="subtitle-tag">✨ Deep Sea Salvage & Vault Challenge ✨</div>
+
+    <div class="menu-buttons">
+        <button class="arcade-btn btn-play" onclick="navigateTo('game.html')">
+            ▶ Start Game
+        </button>
+        <button class="arcade-btn btn-profile" onclick="navigateTo('profile.html')">
+            👤 Profile
+        </button>
+        <button class="arcade-btn btn-leaderboard" onclick="navigateTo('leaderboard.html')">
+            🏆 Leaderboard
+        </button>
+        <button class="arcade-btn btn-settings" onclick="navigateTo('settings.html')">
+            ⚙️ Settings
+        </button>
+        <button class="arcade-btn btn-logout" onclick="logoutUser()">
+            🚪 Switch Diver
+        </button>
+    </div>
+</main>
+
+<!-- Spacer for Seabed -->
+<div style="height: 40px;"></div>
+
+<script src="js/menu.js"></script>
+
+</body>
+</html>

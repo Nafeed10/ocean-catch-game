@@ -1,0 +1,291 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    /* Bright sunlit */
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #0369a1 85%, #075985 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+    position: relative;
+}
+
+/* Animated Sunbeams */
+.sunbeams {
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 120%;
+    height: 100%;
+    background: repeating-linear-gradient(
+            105deg,
+            rgba(255, 255, 255, 0.14) 0px,
+            rgba(255, 255, 255, 0.14) 45px,
+            transparent 45px,
+            transparent 120px
+    );
+    filter: blur(8px);
+    animation: swayRays 9s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes swayRays {
+    0% { transform: skewX(-6deg) translateX(-15px); opacity: 0.7; }
+    100% { transform: skewX(6deg) translateX(15px); opacity: 1; }
+}
+
+/* Seabed */
+.seabed {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 90px;
+    background: linear-gradient(180deg, #fde047 0%, #facc15 40%, #eab308 100%);
+    border-top: 6px solid #fef08a;
+    border-radius: 50% 50% 0 0 / 25px 25px 0 0;
+    z-index: 2;
+    box-shadow: 0 -10px 25px rgba(250, 204, 21, 0.3);
+}
+
+/* Animated Rising Bubbles */
+.bubbles-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -50px;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.2));
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    animation: riseUp linear infinite;
+}
+
+@keyframes riseUp {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    20% { opacity: 0.85; }
+    80% { opacity: 0.85; }
+    100% { transform: translateY(-110vh) translateX(25px); opacity: 0; }
+}
+
+/* Swimming Decorative Fish */
+.fish {
+    position: absolute;
+    font-size: 2.2rem;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 2;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+}
+
+.fish-1 { top: 22%; animation: swimRight 18s linear infinite; }
+.fish-2 { top: 65%; font-size: 1.7rem; animation: swimLeft 24s linear infinite; }
+.fish-3 { top: 42%; font-size: 2.6rem; animation: swimRight 28s linear infinite 5s; }
+
+@keyframes swimRight {
+    0% { left: -80px; transform: scaleX(-1); }
+    100% { left: 105vw; transform: scaleX(-1); }
+}
+
+@keyframes swimLeft {
+    0% { right: -80px; transform: scaleX(1); }
+    100% { right: 105vw; transform: scaleX(1); }
+}
+
+/* Top Navigation HUD Bar */
+.top-bar {
+    width: 100%;
+    max-width: 1100px;
+    padding: 22px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+}
+
+.player-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+
+.avatar-circle {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #fde047, #f97316);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+    border: 2px solid #fff;
+}
+
+.stats-bar {
+    display: flex;
+    gap: 15px;
+}
+
+.stat-badge {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    padding: 10px 18px;
+    border-radius: 50px;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Center Title & Menu Card */
+.menu-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    margin-top: -20px;
+}
+
+.game-logo {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 4.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow:
+            0 5px 0 #0284c7,
+            0 10px 20px rgba(0, 0, 0, 0.35);
+    animation: floatLogo 3.5s ease-in-out infinite;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.subtitle-tag {
+    background: #facc15;
+    color: #0f172a;
+    font-weight: 800;
+    padding: 6px 20px;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 0 #ca8a04;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+}
+
+@keyframes floatLogo {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50% { transform: translateY(-12px) rotate(1deg); }
+}
+
+/* Arcade Menu Buttons */
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 320px;
+}
+
+.arcade-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    padding: 16px 28px;
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+    position: relative;
+}
+
+.arcade-btn:hover {
+    transform: translateY(-4px) scale(1.03);
+}
+
+.arcade-btn:active {
+    transform: translateY(3px) scale(0.98);
+}
+
+/* START GAME Button */
+.btn-play {
+    background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+    box-shadow: 0 7px 0 #c2410c, 0 14px 24px rgba(0, 0, 0, 0.28);
+    font-size: 1.5rem;
+    padding: 18px 32px;
+}
+.btn-play:hover {
+    box-shadow: 0 9px 0 #c2410c, 0 18px 28px rgba(249, 115, 22, 0.45);
+}
+.btn-play:active {
+    box-shadow: 0 2px 0 #c2410c;
+}
+
+/* PROFILE Button */
+.btn-profile {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    box-shadow: 0 6px 0 #075985, 0 10px 20px rgba(0, 0, 0, 0.22);
+}
+.btn-profile:active {
+    box-shadow: 0 2px 0 #075985;
+}
+
+/* LEADERBOARD Button */
+.btn-leaderboard {
+    background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+    box-shadow: 0 6px 0 #115e59, 0 10px 20px rgba(0, 0, 0, 0.22);
+}
+.btn-leaderboard:active {
+    box-shadow: 0 2px 0 #115e59;
+}
+
+/* SETTINGS Button */
+.btn-settings {
+    background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+    box-shadow: 0 6px 0 #1e293b, 0 10px 20px rgba(0, 0, 0, 0.22);
+}
+.btn-settings:active {
+    box-shadow: 0 2px 0 #1e293b;
+}
+
+/* Logout Button */
+.btn-logout {
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 5px 0 rgba(7, 89, 133, 0.6);
+    font-size: 1rem;
+    padding: 10px 20px;
+    margin-top: 4px;
+}

@@ -23,17 +23,17 @@ public class User {
     private String password;
 
     @Column(name = "coins")
-    private int coins = 0;
+    private Integer coins = 0;
 
     @Column(name = "total_score")
-    private int totalScore = 0;
+    private Integer totalScore = 0;
 
     @Column(name = "high_score")
-    private int highScore = 0;
+    private Integer highScore = 0;
 
     @Column(name = "vaults_decoded")
-    private int vaultsDecoded = 0;
+    private Integer vaultsDecoded = 0;
 
     @Column(name = "items_salvaged")
-    private int itemsSalvaged = 0;
+    private Integer itemsSalvaged = 0;
 }

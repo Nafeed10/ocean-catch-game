@@ -1,0 +1,235 @@
+/* Glassmorphism auth styling and layout; structured with AI productivity assistance */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    /* Bright, vibrant sunlit tropical ocean gradient */
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #0369a1 85%, #075985 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* Animated Sunbeams */
+.sunbeams {
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 120%;
+    height: 100%;
+    background: repeating-linear-gradient(
+            105deg,
+            rgba(255, 255, 255, 0.14) 0px,
+            rgba(255, 255, 255, 0.14) 45px,
+            transparent 45px,
+            transparent 120px
+    );
+    filter: blur(8px);
+    animation: swayRays 9s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@keyframes swayRays {
+    0% { transform: skewX(-6deg) translateX(-15px); opacity: 0.7; }
+    100% { transform: skewX(6deg) translateX(15px); opacity: 1; }
+}
+
+/* Animated Rising Bubbles */
+.bubbles-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -50px;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.2));
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    animation: riseUp linear infinite;
+}
+
+@keyframes riseUp {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    20% { opacity: 0.85; }
+    80% { opacity: 0.85; }
+    100% { transform: translateY(-110vh) translateX(25px); opacity: 0; }
+}
+
+/* Swimming Decorative Fish */
+.fish {
+    position: absolute;
+    font-size: 2.2rem;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+}
+
+.fish-1 { top: 18%; animation: swimRight 20s linear infinite; }
+.fish-2 { top: 75%; font-size: 1.8rem; animation: swimLeft 26s linear infinite; }
+
+@keyframes swimRight {
+    0% { left: -80px; transform: scaleX(-1); }
+    100% { left: 105vw; transform: scaleX(-1); }
+}
+
+@keyframes swimLeft {
+    0% { right: -80px; transform: scaleX(1); }
+    100% { right: 105vw; transform: scaleX(1); }
+}
+
+/* Glassmorphism Auth Card */
+.auth-container {
+    background: rgba(7, 89, 133, 0.78);
+    backdrop-filter: blur(12px);
+    padding: 35px 35px;
+    border-radius: 24px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    width: 380px;
+    text-align: center;
+    color: #ffffff;
+    border: 3px solid rgba(56, 189, 248, 0.5);
+    z-index: 10;
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.2rem;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: 0 3px 0 #0284c7;
+}
+
+.subtitle-tag {
+    font-size: 0.85rem;
+    color: #bae6fd;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 800;
+}
+
+.tab-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    background: rgba(3, 105, 161, 0.6);
+    border-radius: 12px;
+    padding: 5px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    color: #7dd3fc;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    cursor: pointer;
+    width: 50%;
+    padding: 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.tab-btn.active {
+    background: #ffffff;
+    color: #0369a1;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.form-group {
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    font-size: 0.95rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+input:focus {
+    outline: none;
+    border-color: #facc15;
+    background: #ffffff;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fb923c 0%, #f97316 100%);
+    color: white;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 6px 0 #c2410c, 0 10px 20px rgba(0, 0, 0, 0.25);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 0 #c2410c, 0 14px 24px rgba(249, 115, 22, 0.4);
+}
+
+.submit-btn:active {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: 0 2px 0 #c2410c;
+}
+
+.error-msg {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid #f87171;
+    color: #fca5a5;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+.success-msg {
+    background: rgba(34, 197, 94, 0.2);
+    border: 1px solid #4ade80;
+    color: #86efac;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: 15px;
+}
