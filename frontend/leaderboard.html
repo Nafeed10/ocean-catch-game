@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ocean Catch - Global Leaderboard</title>
+    <link rel="stylesheet" href="css/leaderboard.css">
+</head>
+<body class="ocean-bg">
+
+<div class="leaderboard-container">
+    <h1 class="game-title">OCEAN CATCH</h1>
+    <h2 class="page-subtitle">GLOBAL LEADERBOARD</h2>
+
+    <div class="leaderboard-card">
+        <div class="leaderboard-header">
+            <span>RANK</span>
+            <span>PLAYER</span>
+            <span>HIGH SCORE</span>
+        </div>
+
+        <div id="leaderboardList" class="leaderboard-list">
+            <!-- Dynamically populated rows -->
+            <div class="leaderboard-row loading-row"><span>Loading global rankings...</span></div>
+        </div>
+    </div>
+
+    <button class="main-menu-btn" onclick="window.location.href='menu.html'">MAIN MENU</button>
+</div>
+
+<script type="module" src="js/leaderboard.js"></script>
+</body>
+</html>
