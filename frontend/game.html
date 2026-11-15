@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocean Catch - Gameplay Arena</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<div class="sunbeams"></div>
+<div class="bubbles-container" id="bubblesContainer"></div>
+<div class="seabed"></div>
+<div id="toastNotification">Notification message</div>
+
+<!-- HUD Top Bar -->
+<header class="game-top-bar">
+    <div class="hud-group">
+        <div class="hud-badge">🪙 <span id="hudCoins">1,500</span></div>
+        <div class="hud-badge">❤️ <span id="hudHealth">100%</span></div>
+        <div class="hud-badge">Score: <span id="hudScore">0</span></div>
+    </div>
+    <div class="hud-controls">
+        <button class="icon-btn" onclick="openShop()" title="Shop">🛒</button>
+        <button class="icon-btn" onclick="togglePause()" title="Pause">⏸</button>
+    </div>
+</header>
+
+<!-- Gameplay Arena -->
+<main class="game-arena" id="gameArena">
+    <div id="submarine">
+        <div class="propeller"></div>
+        <div class="periscope"></div>
+        <div class="window"></div>
+        <div class="window"></div>
+        <div class="window"></div>
+    </div>
+
+    <div class="items-caught-counter">ITEMS CAUGHT: <span id="itemsCaught">0</span></div>
+
+    <!-- Touch Controls for mobile/mouse -->
+    <div class="touch-controls">
+        <button class="touch-btn" onmousedown="startMove('left')" onmouseup="stopMove('left')" ontouchstart="startMove('left')" ontouchend="stopMove('left')">◀ LEFT</button>
+        <button class="touch-btn" onmousedown="startMove('right')" onmouseup="stopMove('right')" ontouchstart="startMove('right')" ontouchend="stopMove('right')">RIGHT ▶</button>
+    </div>
+</main>
+
+<!-- 1. DECODE VAULT MODAL (API Integration) -->
+<div class="modal-overlay" id="vaultModal">
+    <div class="modal-card">
+        <h2 class="modal-title">DECODE VAULT</h2>
+        <div class="vault-content">
+            <div class="vault-timer-bar" id="vaultTimerDisplay">00:10</div>
+            <div class="vault-api-image-container">
+                <img id="vaultImage" src="" alt="API Question Fish Image">
+                <div id="vaultQuestionPrompt">Loading challenge...</div>
+            </div>
+            <div class="vault-input-area">
+                <input type="text" id="vaultAnswerInput" placeholder="Answer" readonly>
+                <div class="keypad-grid">
+                    <button class="keypad-btn" onclick="appendKey(1)">1</button>
+                    <button class="keypad-btn" onclick="appendKey(2)">2</button>
+                    <button class="keypad-btn" onclick="appendKey(3)">3</button>
+                    <button class="keypad-btn" onclick="appendKey(4)">4</button>
+                    <button class="keypad-btn" onclick="appendKey(5)">5</button>
+                    <button class="keypad-btn" onclick="appendKey(6)">6</button>
+                    <button class="keypad-btn" onclick="appendKey(7)">7</button>
+                    <button class="keypad-btn" onclick="appendKey(8)">8</button>
+                    <button class="keypad-btn" onclick="appendKey(9)">9</button>
+                    <button class="keypad-btn" onclick="appendKey(0)" style="grid-column: span 2;">0</button>
+                    <button class="keypad-btn" onclick="clearKeypad()">C</button>
+                    <button class="keypad-btn enter-btn" onclick="submitVaultAnswer()">ENTER</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. PAUSE MENU -->
+<div class="modal-overlay" id="pauseModal">
+    <div class="modal-card">
+        <h2 class="modal-title">GAME PAUSED</h2>
+        <div class="menu-buttons-vertical">
+            <button class="arcade-btn btn-primary" onclick="resumeGame()">Resume Game</button>
+            <button class="arcade-btn btn-secondary" onclick="restartGame()">Restart</button>
+            <button class="arcade-btn btn-secondary" onclick="saveAndExit()">Save & Exit to Menu</button>
+            <button class="arcade-btn btn-danger" onclick="exitToMenu()">Exit Without Saving</button>
+        </div>
+    </div>
+</div>
+
+<!-- 3. UPGRADE SHOP -->
+<div class="modal-overlay" id="shopModal">
+    <div class="modal-card" style="position: relative;">
+        <button class="close-modal-x" onclick="closeShop()">×</button>
+        <h2 class="modal-title">UPGRADE SHOP</h2>
+        <div class="hud-badge" style="justify-content: center; margin-bottom: 10px;">🪙 Coins: <span id="shopCoins">1,500</span></div>
+        <div class="shop-items-grid">
+            <div class="shop-card">
+                <div>
+                    <h4>Submarine Repair Kit</h4>
+                    <p>Restores 50% hull integrity.</p>
+                </div>
+                <button class="arcade-btn btn-primary" style="padding: 8px 16px; font-size: 1rem;" onclick="buyUpgrade('repair')">100 🪙</button>
+            </div>
+            <div class="shop-card">
+                <div>
+                    <h4>API Vault Time Extender</h4>
+                    <p>+5 seconds to countdown timer.</p>
+                </div>
+                <button class="arcade-btn btn-primary" style="padding: 8px 16px; font-size: 1rem;" onclick="buyUpgrade('extender')">200 🪙</button>
+            </div>
+            <div class="shop-card">
+                <div>
+                    <h4>Movement Speed Boost</h4>
+                    <p>Boosts horizontal speed.</p>
+                </div>
+                <button class="arcade-btn btn-primary" style="padding: 8px 16px; font-size: 1rem;" onclick="buyUpgrade('speed')">250 🪙</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. GAME OVER -->
+<div class="modal-overlay" id="gameOverModal">
+    <div class="modal-card" style="max-width: 820px;">
+        <h2 class="modal-title" style="color: #ef4444; margin-bottom: 20px;">GAME OVER</h2>
+        <div class="game-over-layout">
+            <!-- Left Panel: Stats -->
+            <div class="game-over-panel">
+                <div class="stat-box"><span>FINAL SCORE:</span> <span id="goFinalScore">0 pts</span></div>
+                <div class="stat-box"><span>ITEMS SALVAGED:</span> <span id="goItemsSalvaged">0</span></div>
+                <div class="stat-box"><span>VAULTS DECODED:</span> <span id="goVaultsDecoded">0</span></div>
+                <div class="stat-box"><span>POLLUTION PREVENTED:</span> <span id="goPollutionPrevented">100%</span></div>
+            </div>
+            <!-- Right Panel: Leaderboard & Actions -->
+            <div class="game-over-panel">
+                <h3 style="font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #fde047; text-align: center;">TOP DIVERS LEADERBOARD</h3>
+                <div class="leaderboard-table" id="leaderboardList">
+                    <div class="leaderboard-row"><span>Loading database ranks...</span></div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+                    <button class="arcade-btn btn-primary" style="padding: 10px; font-size: 1.05rem;" onclick="restartGame()">PLAY AGAIN</button>
+                    <button class="arcade-btn btn-danger" style="padding: 10px; font-size: 1.05rem;" onclick="exitToMenu()">MAIN MENU</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="js/game.js"></script></body>
+</html>

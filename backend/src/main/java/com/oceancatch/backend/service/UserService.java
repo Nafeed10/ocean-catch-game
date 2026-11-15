@@ -37,4 +37,26 @@ public class UserService {
 
         throw new RuntimeException("Error: Invalid username or password!");
     }
+
+    public User updateUserProgress(User updateData) {
+        Optional<User> userOpt = userRepository.findByUsername(updateData.getUsername());
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+
+            // Update fields safely
+            if (updateData.getCoins() != null) user.setCoins(updateData.getCoins());
+            if (updateData.getTotalScore() != null) user.setTotalScore(updateData.getTotalScore());
+
+            if (updateData.getHighScore() != null && updateData.getHighScore() > (user.getHighScore() != null ? user.getHighScore() : 0)) {
+                user.setHighScore(updateData.getHighScore());
+            }
+
+            if (updateData.getVaultsDecoded() != null) user.setVaultsDecoded(updateData.getVaultsDecoded());
+            if (updateData.getItemsSalvaged() != null) user. setItemsSalvaged(updateData.getItemsSalvaged());
+
+            return userRepository.save(user);
+        }
+        throw new RuntimeException("Error: User not found in database!");
+    }
+
 }
