@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ocean Catch - Player Profile</title>
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+<body class="ocean-bg">
+
+<div class="profile-container">
+    <h1 class="game-title">OCEAN CATCH</h1>
+    <h2 class="page-subtitle">PLAYER PROFILE</h2>
+
+    <div class="profile-grid">
+        <!-- Left Panel: Actions -->
+        <div class="panel actions-panel">
+            <div id="displayUsername" class="profile-btn static-btn">USERNAME - ABC</div>
+            <button class="profile-btn" onclick="openModal('usernameModal')">CHANGE USERNAME</button>
+            <button class="profile-btn" onclick="openModal('passwordModal')">CHANGE PASSWORD</button>
+            <button class="profile-btn logout-btn" onclick="handleLogout()">LOG OUT</button>
+        </div>
+
+        <!-- Right Panel: Statistics -->
+        <div class="panel stats-panel">
+            <ul class="stats-list">
+                <li><strong>• TOTAL SCORE:</strong> <span id="statTotalScore">0</span></li>
+                <li><strong>• VAULTS DECODED:</strong> <span id="statVaults">0</span></li>
+                <li><strong>• ITEMS SALVAGED:</strong> <span id="statItems">0</span></li>
+                <li><strong>• 🪙 COINS:</strong> <span id="statCoins">0</span></li>
+            </ul>
+            <button class="main-menu-btn" onclick="window.location.href='menu.html'">MAIN MENU</button>
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE USERNAME -->
+<div id="usernameModal" class="modal-overlay">
+    <div class="modal-box">
+        <button class="back-arrow" onclick="closeModal('usernameModal')">←</button>
+        <h3>CHANGE USERNAME</h3>
+        <input type="text" id="newUsernameInput" placeholder="Enter New Username" class="modal-input">
+        <div class="modal-actions">
+            <button class="btn-primary" onclick="submitNewUsername()">SAVE</button>
+            <button class="btn-secondary" onclick="closeModal('usernameModal')">CANCEL</button>
+        </div>
+    </div>
+</div>
+
+<!-- CHANGE PASSWORD -->
+<div id="passwordModal" class="modal-overlay">
+    <div class="modal-box">
+        <button class="back-arrow" onclick="closeModal('passwordModal')">←</button>
+        <h3>CHANGE PASSWORD</h3>
+        <input type="password" id="newPasswordInput" placeholder="Enter New Password" class="modal-input">
+        <input type="password" id="confirmPasswordInput" placeholder="Confirm New password" class="modal-input">
+        <div class="modal-actions">
+            <button class="btn-primary" onclick="submitNewPassword()">SAVE</button>
+            <button class="btn-secondary" onclick="closeModal('passwordModal')">CANCEL</button>
+        </div>
+    </div>
+</div>
+
+<div id="toastNotification" class="toast"></div>
+
+<script type="module" src="js/profile.js"></script>
+</body>
+</html>

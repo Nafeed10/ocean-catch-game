@@ -1,0 +1,195 @@
+body.ocean-bg {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to bottom, #87ceeb, #20b2aa, #004080);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.profile-container {
+    width: 85%;
+    max-width: 900px;
+    text-align: center;
+}
+
+.game-title {
+    color: #ffffff;
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin-bottom: 5px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.page-subtitle {
+    color: #111;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+}
+
+.profile-grid {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+
+.panel {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 6px;
+    padding: 30px 25px;
+    flex: 1;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.profile-btn, .main-menu-btn {
+    background: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #222;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+}
+
+.profile-btn:hover, .main-menu-btn:hover {
+    background: #e0f7fa;
+    transform: translateY(-2px);
+}
+
+.static-btn {
+    background: #e8f4f8;
+    cursor: default;
+}
+
+.logout-btn {
+    color: #d9534f;
+}
+
+.stats-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    font-size: 1.1rem;
+    color: #222;
+}
+
+.main-menu-btn {
+    background: #0d1b2a;
+    color: #ffffff;
+    margin-top: auto;
+}
+
+.main-menu-btn:hover {
+    background: #1b263b;
+}
+
+/* Modals */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-box {
+    background: linear-gradient(to bottom, #bce6ff, #64b5f6);
+    padding: 30px;
+    border-radius: 8px;
+    width: 400px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    position: relative;
+    text-align: center;
+}
+
+.back-arrow {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #000;
+}
+
+.modal-input {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0;
+    border: none;
+    border-radius: 4px;
+    background: #e3f2fd;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #0d1b2a;
+    color: #fff;
+}
+
+.btn-secondary {
+    background: #0d1b2a;
+    color: #fff;
+}
+
+/* Toast Notification */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #333;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 4px;
+    transition: transform 0.3s ease;
+    z-index: 1000;
+}
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+}

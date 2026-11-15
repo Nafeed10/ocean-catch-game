@@ -11,7 +11,7 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    // High cohesion query method to isolate user lookup for authentication & registration workflows
+    // Query method to isolate user lookup for authentication & registration workflows
     Optional<User> findByUsername(String username);
 
     // Explicit query to sort strictly by high_score descending, putting highest first

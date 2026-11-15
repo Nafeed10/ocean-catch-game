@@ -21,7 +21,7 @@ public class LeaderboardController {
     private UserRepository userRepository;
 
     /**
-     * Endpoint to update player scores and stats: PUT /api/game/update-score
+     * Endpoint to update player scores and stats: PUT
      */
     @PutMapping("/update-score")
     public ResponseEntity<?> updateScore(@RequestBody User updateData) {
@@ -34,7 +34,7 @@ public class LeaderboardController {
     }
 
     /**
-     * Endpoint to fetch the global high score leaderboard: GET /api/game/leaderboard
+     * Endpoint to fetch the global high score leaderboard: GET
      */
     @GetMapping("/leaderboard")
     public ResponseEntity<List<User>> getLeaderboard() {
