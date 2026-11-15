@@ -51,4 +51,14 @@ public class ProfileController {
         }
         return ResponseEntity.badRequest().body(Map.of("message", "Failed to update password"));
     }
+
+    // Clear / Reset Game Stats only
+    @DeleteMapping("/clear-data/{username}")
+    public ResponseEntity<?> clearUserData(@PathVariable String username) {
+        boolean reset = userService.clearUserData(username);
+        if (reset) {
+            return ResponseEntity.ok(Map.of("message", "Game stats reset successfully"));
+        }
+        return ResponseEntity.badRequest().body(Map.of("message", "User not found"));
+    }
 }

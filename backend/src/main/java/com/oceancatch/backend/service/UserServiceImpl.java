@@ -82,4 +82,20 @@ public class UserServiceImpl implements UserService {
     public User findByUsername(String username) {
         return userRepository.findByUsername(username).orElse(null);
     }
+
+    @Override
+    public boolean clearUserData(String username) {
+        Optional<User> optionalUser = userRepository.findByUsername(username);
+        if (optionalUser.isPresent()) {
+            User user = optionalUser.get();
+            user.setTotalScore(0);
+            user.setHighScore(0);
+            user.setCoins(0);
+            user.setVaultsDecoded(0);
+            user.setItemsSalvaged(0);
+            userRepository.save(user);
+            return true;
+        }
+        return false;
+    }
 }

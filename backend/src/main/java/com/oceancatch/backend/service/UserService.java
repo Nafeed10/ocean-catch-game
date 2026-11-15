@@ -9,4 +9,5 @@ public interface UserService {
     boolean updateUsername(String oldUsername, String newUsername);
     boolean updatePassword(String username, String newPassword);
     User findByUsername(String username);
+    boolean clearUserData(String username);
 }

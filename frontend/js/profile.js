@@ -11,20 +11,22 @@ function loadUserData() {
     document.getElementById('statTotalScore').innerText = (userData.totalScore || 0).toLocaleString();
     document.getElementById('statVaults').innerText = userData.vaultsDecoded || 0;
     document.getElementById('statItems').innerText = (userData.itemsSalvaged || 0).toLocaleString();
-    document.getElementById('statCoins').innerText = (userData.coins || 1450).toLocaleString();
 
-    // Optionally fetch fresh stats from backend
+    // FIXED: Removed the hardcoded fallback '1450' so it correctly shows 0 when reset!
+    document.getElementById('statCoins').innerText = (userData.coins || 0).toLocaleString();
+
+    // Fetch fresh stats from backend
     fetchProfileFromServer(currentUser);
 }
 
 async function fetchProfileFromServer(username) {
     try {
-        const response = await http;//localhost:8080/api/profile/${username};
+        const response = await fetch(`http://localhost:8080/api/profile/${username}`);
         if (response.ok) {
             const data = await response.json();
             localStorage.setItem('userData', JSON.stringify(data));
 
-            // Refresh stats display
+            // Refresh stats display with live server data
             document.getElementById('statTotalScore').innerText = (data.totalScore || 0).toLocaleString();
             document.getElementById('statVaults').innerText = data.vaultsDecoded || 0;
             document.getElementById('statItems').innerText = (data.itemsSalvaged || 0).toLocaleString();
@@ -69,7 +71,6 @@ window.submitNewUsername = async function() {
             showToast('Username already taken or server error.');
         }
     } catch (err) {
-        // Fallback local update if backend is offline
         localStorage.setItem('currentUser', newUsername);
         document.getElementById('displayUsername').innerText = `USERNAME - ${newUsername}`;
         showToast('Username updated locally!');
@@ -113,7 +114,7 @@ window.handleLogout = function() {
     localStorage.removeItem('userData');
     showToast('Logged out successfully');
     setTimeout(() => {
-        window.location.href = 'index.html'; // Redirect to login/menu
+        window.location.href = 'index.html';
     }, 1000);
 };
 
