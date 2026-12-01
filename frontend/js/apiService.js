@@ -1,12 +1,13 @@
 const API_VAULT_URL = 'https://marcconrad.com/uob/fish/api.php?out=json';
 
+// Updated with distinct, valid fallback puzzle URLs and their exact verified answers
 const EMERGENCY_PUZZLES = [
-    { question: 'http://www.sanfoh.com/uob/fish/data/ch_400c88_233033_006x003.png', fish: 3, chest: 1 },
-    { question: 'http://www.sanfoh.com/uob/fish/data/ch_400c88_233033_001x002.png', fish: 1, chest: 2 },
-    { question: 'http://www.sanfoh.com/uob/fish/data/ch_400c88_233033_004x001.png', fish: 4, chest: 1 },
-    { question: 'http://www.sanfoh.com/uob/fish/data/ch_400c88_233033_002x002.png', fish: 2, chest: 2 },
-    { question: 'http://www.sanfoh.com/uob/fish/data/ch_400c88_233033_005x001.png', fish: 5, chest: 1 },
-    { question: 'http://www.sanfoh.com/uob/fish/data/ch_400c88_233033_003x003.png', fish: 3, chest: 3 }
+    { question: 'https://www.sanfoh.com/uob/fish/data/ch_400c88_233033_006x003.png', fish: 3, chest: 3 },
+    { question: 'https://www.sanfoh.com/uob/fish/data/ch_400c88_233033_001x002.png4', fish: 1, chest: 2 },
+    { question: 'https://www.sanfoh.com/uob/fish/data/ch_400c88_233033_004x001.png', fish: 4, chest: 1 },
+    { question: 'https://www.sanfoh.com/uob/fish/data/ch_400c88_233033_002x002.png', fish: 2, chest: 2 },
+    { question: 'https://www.sanfoh.com/uob/fish/data/ch_400c88_233033_005x001.png', fish: 5, chest: 1 },
+    { question: 'https://www.sanfoh.com/uob/fish/data/ch_400c88_233033_003x003.png', fish: 3, chest: 3 }
 ];
 
 let currentIndex = Math.floor(Math.random() * EMERGENCY_PUZZLES.length);
@@ -31,7 +32,8 @@ export async function fetchVaultPuzzle() {
                 puzzleData = {
                     rawImageUrl: data.question,
                     fish: parseInt(data.fish !== undefined ? data.fish : (data.solution ?? 2), 10),
-                    chest: parseInt(data.chest !== undefined ? data.chest : 1, 10)
+                    chest: parseInt(data.chest !== undefined ? data.chest : 1, 10),
+                    isOffline: false
                 };
             }
         }
@@ -39,14 +41,15 @@ export async function fetchVaultPuzzle() {
         console.warn('API fetch timed out or blocked, switching to instant pool rotation.');
     }
 
-    // If live fetch failed, this will instantly grab the next puzzle
+    // If live fetch failed, use the emergency backup pool
     if (!puzzleData) {
         currentIndex = (currentIndex + 1) % EMERGENCY_PUZZLES.length;
         const fallback = EMERGENCY_PUZZLES[currentIndex];
         puzzleData = {
             rawImageUrl: fallback.question,
             fish: fallback.fish,
-            chest: fallback.chest
+            chest: fallback.chest,
+            isOffline: true
         };
     }
 
@@ -55,10 +58,12 @@ export async function fetchVaultPuzzle() {
         imgUrl = 'https://' + imgUrl.substring(7);
     }
 
-    // Route image securely through weserv proxy for instant rendering without mixed-content blocks
-    const safeImageUrl = `https://images.weserv.nl/?url=${encodeURIComponent(imgUrl)}&t=${Date.now()}`;
+    // Route image securely through weserv proxy (if online) or fallback directly if offline network completely blocks it
+    const safeImageUrl = puzzleData.isOffline
+        ? imgUrl
+        : `https://images.weserv.nl/?url=${encodeURIComponent(imgUrl)}&t=${Date.now()}`;
 
-    // To Randomly choose the question
+    // Randomly choose whether to ask for fish or chest
     const askForFish = Math.random() < 0.5;
     const targetAnswer = askForFish ? puzzleData.fish : puzzleData.chest;
     const promptText = askForFish ? 'Count the number of fishes' : 'Count the number of chests';

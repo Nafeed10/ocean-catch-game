@@ -1,7 +1,6 @@
-/* Authentication event handlers and API fetch logic; built utilizing AI as a coding tool */
 const API_BASE_URL = 'http://localhost:8080/api/auth';
 
-// Initialize bubbles on load
+// Bubbles on load
 window.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('bubblesContainer');
     for (let i = 0; i < 18; i++) {

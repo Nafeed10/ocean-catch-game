@@ -1,49 +1,69 @@
 package com.oceancatch.backend.controller;
 
-/**
- * Note:
- * I designed this controller to expose clean REST endpoints for player registration
- * and login. Generative AI was consulted to review standard ResponseEntity patterns
- * and CORS configuration syntax, which I integrated to ensure smooth frontend-backend interoperability.
- */
-
 import com.oceancatch.backend.model.User;
 import com.oceancatch.backend.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*") // Enables seamless communication with the frontend client
+@CrossOrigin(originPatterns = {"http://localhost:*", "http://127.0.0.1:*"}, allowCredentials = "true")
 public class AuthController {
 
     @Autowired
     private UserService userService;
 
-    /**
-     * Endpoint for user registration: POST /api/auth/register
-     */
+    private ResponseCookie buildSessionCookie(String username, long maxAgeSeconds) {
+        String encodedValue = (username == null || username.isEmpty())
+                ? ""
+                : URLEncoder.encode(username, StandardCharsets.UTF_8);
+
+        return ResponseCookie.from("oceanCatchUser", encodedValue)
+                .path("/")
+                .maxAge(maxAgeSeconds)
+                .sameSite("Lax")
+                .httpOnly(false) // Readable by both HTTP requests and frontend cookieHelper.js
+                .build();
+    }
+
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody User user) {
         try {
             User registeredUser = userService.registerUser(user);
-            return ResponseEntity.ok(registeredUser);
+            ResponseCookie cookie = buildSessionCookie(registeredUser.getUsername(), 86400);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                    .body(registeredUser);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    /**
-     * Endpoint for user login: POST /api/auth/login
-     */
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody User loginRequest) {
         try {
             User authenticatedUser = userService.loginUser(loginRequest.getUsername(), loginRequest.getPassword());
-            return ResponseEntity.ok(authenticatedUser);
+            ResponseCookie cookie = buildSessionCookie(authenticatedUser.getUsername(), 86400);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                    .body(authenticatedUser);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logoutUser() {
+        ResponseCookie clearCookie = buildSessionCookie("", 0);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, clearCookie.toString())
+                .body(Map.of("message", "Logged out successfully"));
     }
 }

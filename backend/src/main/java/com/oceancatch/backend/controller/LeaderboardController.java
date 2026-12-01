@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/game")
-@CrossOrigin(origins = "*")
+@CrossOrigin(originPatterns = {"http://localhost:*", "http://127.0.0.1:*"}, allowCredentials = "true")
 public class LeaderboardController {
 
     @Autowired
@@ -20,9 +20,6 @@ public class LeaderboardController {
     @Autowired
     private UserRepository userRepository;
 
-    /**
-     * Endpoint to update player scores and stats: PUT
-     */
     @PutMapping("/update-score")
     public ResponseEntity<?> updateScore(@RequestBody User updateData) {
         try {
@@ -33,9 +30,6 @@ public class LeaderboardController {
         }
     }
 
-    /**
-     * Endpoint to fetch the global high score leaderboard: GET
-     */
     @GetMapping("/leaderboard")
     public ResponseEntity<List<User>> getLeaderboard() {
         List<User> topPlayers = userRepository.findAllSortedByHighScore();
