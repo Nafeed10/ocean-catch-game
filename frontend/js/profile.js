@@ -3,16 +3,19 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function loadUserData() {
-    const currentUser = localStorage.getItem('currentUser') || 'ABC';
-    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const currentUser = CookieHelper.getCurrentUser();
+    if (!currentUser) {
+        window.location.href = 'index.html';
+        return;
+    }
 
-    // Update UI elements from LocalStorage / Backend cache
+    const userData = CookieHelper.getUserData() || {};
+
+    // Update UI elements from Cookie cache
     document.getElementById('displayUsername').innerText = `USERNAME - ${currentUser}`;
     document.getElementById('statTotalScore').innerText = (userData.totalScore || 0).toLocaleString();
     document.getElementById('statVaults').innerText = userData.vaultsDecoded || 0;
     document.getElementById('statItems').innerText = (userData.itemsSalvaged || 0).toLocaleString();
-
-    // FIXED: Removed the hardcoded fallback '1450' so it correctly shows 0 when reset!
     document.getElementById('statCoins').innerText = (userData.coins || 0).toLocaleString();
 
     // Fetch fresh stats from backend
@@ -21,10 +24,12 @@ function loadUserData() {
 
 async function fetchProfileFromServer(username) {
     try {
-        const response = await fetch(`http://localhost:8080/api/profile/${username}`);
+        const response = await fetch(`http://localhost:8080/api/profile/${encodeURIComponent(username)}`, {
+            credentials: 'include'
+        });
         if (response.ok) {
             const data = await response.json();
-            localStorage.setItem('userData', JSON.stringify(data));
+            CookieHelper.updateUserData(data);
 
             // Refresh stats display with live server data
             document.getElementById('statTotalScore').innerText = (data.totalScore || 0).toLocaleString();
@@ -33,7 +38,7 @@ async function fetchProfileFromServer(username) {
             document.getElementById('statCoins').innerText = (data.coins || 0).toLocaleString();
         }
     } catch (err) {
-        console.warn('Running offline with cached profile data.');
+        console.warn('Running offline with cached cookie profile data.');
     }
 }
 
@@ -48,7 +53,12 @@ window.closeModal = function(modalId) {
 
 window.submitNewUsername = async function() {
     const newUsername = document.getElementById('newUsernameInput').value.trim();
-    const oldUsername = localStorage.getItem('currentUser') || 'ABC';
+    const oldUsername = CookieHelper.getCurrentUser();
+
+    if (!oldUsername) {
+        window.location.href = 'index.html';
+        return;
+    }
 
     if (!newUsername) {
         showToast('Please enter a valid username.');
@@ -59,19 +69,27 @@ window.submitNewUsername = async function() {
         const response = await fetch('http://localhost:8080/api/profile/update-username', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ oldUsername, newUsername })
         });
 
         if (response.ok) {
-            localStorage.setItem('currentUser', newUsername);
+            const cachedData = CookieHelper.getUserData() || {};
+            cachedData.username = newUsername;
+            CookieHelper.setUserSession(cachedData);
+
             document.getElementById('displayUsername').innerText = `USERNAME - ${newUsername}`;
+            document.getElementById('newUsernameInput').value = '';
             showToast('Username updated successfully!');
             closeModal('usernameModal');
         } else {
             showToast('Username already taken or server error.');
         }
     } catch (err) {
-        localStorage.setItem('currentUser', newUsername);
+        const cachedData = CookieHelper.getUserData() || {};
+        cachedData.username = newUsername;
+        CookieHelper.setUserSession(cachedData);
+
         document.getElementById('displayUsername').innerText = `USERNAME - ${newUsername}`;
         showToast('Username updated locally!');
         closeModal('usernameModal');
@@ -81,7 +99,12 @@ window.submitNewUsername = async function() {
 window.submitNewPassword = async function() {
     const newPassword = document.getElementById('newPasswordInput').value;
     const confirmPassword = document.getElementById('confirmPasswordInput').value;
-    const username = localStorage.getItem('currentUser') || 'ABC';
+    const username = CookieHelper.getCurrentUser();
+
+    if (!username) {
+        window.location.href = 'index.html';
+        return;
+    }
 
     if (!newPassword || newPassword !== confirmPassword) {
         showToast('Passwords do not match or are empty.');
@@ -92,6 +115,7 @@ window.submitNewPassword = async function() {
         const response = await fetch('http://localhost:8080/api/profile/update-password', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ username, newPassword })
         });
 
@@ -104,14 +128,21 @@ window.submitNewPassword = async function() {
             showToast('Failed to update password.');
         }
     } catch (err) {
-        showToast('Password updated successfully!');
-        closeModal('passwordModal');
+        showToast('Server connection error while updating password.');
     }
 };
 
-window.handleLogout = function() {
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('userData');
+window.handleLogout = async function() {
+    try {
+        await fetch('http://localhost:8080/api/auth/logout', {
+            method: 'POST',
+            credentials: 'include'
+        });
+    } catch (err) {
+        console.warn('Backend logout unreachable, clearing client cookies directly.');
+    }
+
+    CookieHelper.clearSession();
     showToast('Logged out successfully');
     setTimeout(() => {
         window.location.href = 'index.html';

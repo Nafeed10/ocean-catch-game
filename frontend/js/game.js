@@ -92,11 +92,11 @@ function showToast(message) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-    const storedUser = localStorage.getItem('currentUser');
+    const storedUser = window.CookieHelper ? window.CookieHelper.getCurrentUser() : null;
     if (storedUser) {
         gameState.username = storedUser;
     }
-    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const userData = window.CookieHelper ? (window.CookieHelper.getUserData() || {}) : {};
     if (userData.coins !== undefined) gameState.coins = userData.coins;
 
     updateHUD();
@@ -443,7 +443,7 @@ window.restartGame = function() {
 };
 
 async function saveProgress() {
-    const existingUserData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const existingUserData = window.CookieHelper ? (window.CookieHelper.getUserData() || {}) : {};
     const previousHighScore = existingUserData.highScore || 0;
     const previousTotalScore = existingUserData.totalScore || 0;
     const previousItemsSalvaged = existingUserData.itemsSalvaged || 0;
@@ -467,12 +467,15 @@ async function saveProgress() {
         const response = await fetch('http://localhost:8080/api/game/update-score', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify(payload)
         });
 
         if (response.ok) {
             const updatedUser = await response.json();
-            localStorage.setItem('userData', JSON.stringify(updatedUser));
+            if (window.CookieHelper) {
+                window.CookieHelper.updateUserData(updatedUser);
+            }
             showToast('Progress saved successfully!');
         } else {
             showToast('Failed to save progress.');
@@ -560,7 +563,9 @@ async function fetchAndRenderLeaderboard() {
     listContainer.innerHTML = '<div class="leaderboard-row"><span>Loading ranks...</span></div>';
 
     try {
-        const response = await fetch('http://localhost:8080/api/game/leaderboard');
+        const response = await fetch('http://localhost:8080/api/game/leaderboard', {
+            credentials: 'include'
+        });
         if (response.ok) {
             const users = await response.json();
             listContainer.innerHTML = '';

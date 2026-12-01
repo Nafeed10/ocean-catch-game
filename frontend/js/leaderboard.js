@@ -12,7 +12,9 @@ async function fetchAndRenderGlobalLeaderboard() {
     if (!listContainer) return;
 
     try {
-        const response = await fetch('http://localhost:8080/api/game/leaderboard');
+        const response = await fetch('http://localhost:8080/api/game/leaderboard', {
+            credentials: 'include'
+        });
         if (response.ok) {
             const users = await response.json();
             listContainer.innerHTML = '';

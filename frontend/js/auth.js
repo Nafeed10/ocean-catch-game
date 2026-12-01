@@ -1,7 +1,13 @@
 const API_BASE_URL = 'http://localhost:8080/api/auth';
 
-// Bubbles on load
+// Bubbles & active session check on load
 window.addEventListener('DOMContentLoaded', () => {
+    // If user already has an active session cookie, go straight to menu
+    if (CookieHelper.getCurrentUser()) {
+        window.location.href = 'menu.html';
+        return;
+    }
+
     const container = document.getElementById('bubblesContainer');
     for (let i = 0; i < 18; i++) {
         const bubble = document.createElement('div');
@@ -48,6 +54,7 @@ async function handleLogin(event) {
         const response = await fetch(`${API_BASE_URL}/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ username, password })
         });
 
@@ -56,8 +63,7 @@ async function handleLogin(event) {
             messageArea.className = 'success-msg';
             messageArea.innerText = 'Login successful! Diving in...';
 
-            localStorage.setItem('currentUser', userObj.username);
-            localStorage.setItem('userData', JSON.stringify(userObj));
+            CookieHelper.setUserSession(userObj);
 
             setTimeout(() => {
                 window.location.href = 'menu.html';
@@ -90,11 +96,14 @@ async function handleRegister(event) {
         const response = await fetch(`${API_BASE_URL}/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ username, password })
         });
 
         const data = await response.text();
         if (response.ok) {
+            // Clear registration cookie so user explicitly logs in on the login tab
+            CookieHelper.clearSession();
             messageArea.className = 'success-msg';
             messageArea.innerText = 'Registration successful! Please login.';
             setTimeout(() => { switchTab('login'); }, 1500);

@@ -2,19 +2,37 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ocean Catch - Settings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/settings.css">
 </head>
 <body class="ocean-bg">
 
+<!-- Purely decorative underwater atmosphere -->
+<div class="ocean-atmosphere" aria-hidden="true">
+    <div class="sun-rays"></div>
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+    <span class="bubble b4"></span>
+    <span class="bubble b5"></span>
+    <span class="bubble b6"></span>
+    <span class="sea-creature fish-1">🐠</span>
+    <span class="sea-creature seahorse-1">🐡</span>
+    <div class="seabed"></div>
+</div>
+
 <div class="settings-container">
     <h1 class="game-title">OCEAN CATCH</h1>
-    <h2 class="page-subtitle">SETTINGS</h2>
+    <h2 class="page-subtitle">⚙️ SETTINGS ⚙️</h2>
 
     <div class="settings-card">
         <!-- Audio Toggle Option -->
         <div class="setting-item">
-            <span>Background Music</span>
+            <span class="setting-label">🎵 Background Music</span>
             <label class="switch">
                 <input type="checkbox" id="musicToggle" checked onchange="toggleBackgroundMusic()">
                 <span class="slider round"></span>
@@ -23,12 +41,12 @@
 
         <!-- Clear Data Option -->
         <div class="setting-item">
-            <span>Reset Game Stats</span>
+            <span class="setting-label">🗑️ Reset Game Stats</span>
             <button class="danger-btn" onclick="openClearWarningModal()">CLEAR DATA</button>
         </div>
     </div>
 
-    <button class="main-menu-btn" onclick="window.location.href='menu.html'">MAIN MENU</button>
+    <button class="main-menu-btn" onclick="window.location.href='menu.html'">◀ MAIN MENU</button>
 </div>
 
 <!-- CUSTOM WARNING POPUP FOR CLEAR DATA -->
@@ -50,6 +68,7 @@
 
 <div id="toastNotification" class="toast"></div>
 
+<script src="js/cookieHelper.js"></script>
 <script type="module" src="js/settings.js"></script>
 </body>
 </html>

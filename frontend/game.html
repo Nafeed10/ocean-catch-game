@@ -4,14 +4,101 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ocean Catch - Gameplay Arena</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 
-<div class="sunbeams"></div>
+<div class="sunbeams">
+    <div class="surface-glow"></div>
+    <div class="sunbeam-shafts"></div>
+</div>
 <div class="bubbles-container" id="bubblesContainer"></div>
-<div class="seabed"></div>
+
+<!-- Layered Underwater Marine Life Silhouettes -->
+<div class="ambient-ocean-life" aria-hidden="true">
+    <!-- Far background ridge -->
+    <div class="deep-reef-silhouette"></div>
+
+    <!-- Cruising Shark (Left to Right) -->
+    <svg class="marine-silhouette shark-1" viewBox="0 0 220 80" fill="currentColor">
+        <path d="M12,42 L0,24 L18,36 L44,35 C68,26 88,24 106,24 L120,4 L132,24 C162,26 192,33 216,42 C192,50 165,54 136,55 L122,68 L115,55 C92,55 68,52 44,47 L18,48 L0,60 Z"/>
+    </svg>
+
+    <!-- Distant Shark (Right to Left, slower) -->
+    <svg class="marine-silhouette shark-2" viewBox="0 0 220 80" fill="currentColor">
+        <path d="M12,42 L0,24 L18,36 L44,35 C68,26 88,24 106,24 L120,4 L132,24 C162,26 192,33 216,42 C192,50 165,54 136,55 L122,68 L115,55 C92,55 68,52 44,47 L18,48 L0,60 Z"/>
+    </svg>
+
+    <!-- Gliding Sea Turtle -->
+    <svg class="marine-silhouette turtle-1" viewBox="0 0 120 70" fill="currentColor">
+        <path d="M32,34 C32,18 52,12 72,16 C86,19 94,28 96,34 C104,31 112,32 116,36 C112,41 103,42 95,40 C86,46 68,48 48,46 L30,52 L34,42 C24,42 16,39 14,35 C18,32 25,32 32,34 Z M66,44 L54,62 L46,60 L54,44 Z M76,20 L66,6 L60,8 L68,21 Z"/>
+    </svg>
+
+    <!-- School of Small Fish (Group 1) -->
+    <svg class="marine-silhouette fish-school-1" viewBox="0 0 180 70" fill="currentColor">
+        <path d="M22,18 L12,11 L15,18 L12,25 Z M21,18 C28,11 40,11 48,18 C40,25 28,25 21,18 Z"/>
+        <path d="M68,10 L58,4 L61,10 L58,16 Z M67,10 C74,4 85,4 92,10 C85,16 74,16 67,10 Z"/>
+        <path d="M56,34 L45,27 L48,34 L45,41 Z M55,34 C63,27 76,27 85,34 C76,41 63,41 55,34 Z"/>
+        <path d="M104,24 L94,18 L97,24 L94,30 Z M103,24 C110,18 122,18 130,24 C122,30 110,30 103,24 Z"/>
+        <path d="M92,48 L82,42 L85,48 L82,54 Z M91,48 C98,42 109,42 116,48 C109,54 98,54 91,48 Z"/>
+    </svg>
+
+    <!-- School of Small Fish (Group 2, opposite direction) -->
+    <svg class="marine-silhouette fish-school-2" viewBox="0 0 160 60" fill="currentColor">
+        <path d="M22,20 L12,13 L15,20 L12,27 Z M21,20 C29,13 42,13 50,20 C42,27 29,27 21,20 Z"/>
+        <path d="M64,12 L55,6 L58,12 L55,18 Z M63,12 C70,6 81,6 88,12 C81,18 70,18 63,12 Z"/>
+        <path d="M60,38 L50,31 L53,38 L50,45 Z M59,38 C67,31 80,31 88,38 C80,45 67,45 59,38 Z"/>
+        <path d="M104,26 L95,20 L98,26 L95,32 Z M103,26 C110,20 121,20 128,26 C121,32 110,32 103,26 Z"/>
+    </svg>
+
+    <!-- Swaying Seabed Kelp -->
+    <div class="kelp-cluster kelp-left">
+        <span class="kelp-blade kb1"></span>
+        <span class="kelp-blade kb2"></span>
+    </div>
+    <div class="kelp-cluster kelp-right">
+        <span class="kelp-blade kb1"></span>
+        <span class="kelp-blade kb3"></span>
+    </div>
+</div>
+
+<div class="seabed">
+    <div class="seabed-decor" aria-hidden="true">
+        <!-- Left Rock & Coral Cluster -->
+        <svg class="seabed-prop prop-left-cluster" viewBox="0 0 180 70">
+            <!-- Coral Branch -->
+            <path d="M48,62 L48,34 C48,26 40,22 36,16 M48,42 C56,36 62,30 64,22 M48,30 C44,20 48,12 52,8" stroke="#fb7185" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <!-- Smooth Seabed Rocks -->
+            <ellipse cx="34" cy="58" rx="24" ry="12" fill="#ca8a04" opacity="0.45"/>
+            <path d="M14,62 C14,48 28,44 40,46 C50,48 56,54 56,62 Z" fill="#94a3b8"/>
+            <path d="M46,62 C46,52 58,49 68,52 C74,54 78,58 78,62 Z" fill="#64748b"/>
+        </svg>
+
+        <!-- Center-Left Starfish -->
+        <svg class="seabed-prop prop-starfish" viewBox="0 0 50 50">
+            <path d="M25,4 L30,17 L44,18 L33,27 L36,41 L25,33 L14,41 L17,27 L6,18 L20,17 Z" fill="#fb923c" stroke="#ea580c" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+
+        <!-- Center-Right Scallop Shell -->
+        <svg class="seabed-prop prop-shell" viewBox="0 0 56 44">
+            <path d="M8,32 C6,16 16,6 28,6 C40,6 50,16 48,32 L36,38 L20,38 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M28,8 L28,36 M20,10 L24,36 M36,10 L32,36" stroke="#fcd34d" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Right Rock & Anemone Cluster -->
+        <svg class="seabed-prop prop-right-cluster" viewBox="0 0 180 70">
+            <!-- Purple Sea Fan / Coral -->
+            <path d="M128,62 L128,32 M128,48 C118,42 114,34 114,24 M128,44 C138,38 142,30 142,20 M128,36 C122,28 122,20 125,14" stroke="#c084fc" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+            <!-- Rocks -->
+            <path d="M104,62 C104,50 118,46 132,48 C144,50 150,55 150,62 Z" fill="#64748b"/>
+            <path d="M138,62 C138,53 148,50 158,52 C164,54 168,58 168,62 Z" fill="#94a3b8"/>
+        </svg>
+    </div>
+</div>
+
 <div id="toastNotification">Notification message</div>
 
 <!-- HUD Top Bar -->
@@ -19,7 +106,7 @@
     <div class="hud-group">
         <div class="hud-badge">🪙 <span id="hudCoins">1,500</span></div>
         <div class="hud-badge">❤️ <span id="hudHealth">100%</span></div>
-        <div class="hud-badge">Score: <span id="hudScore">0</span></div>
+        <div class="hud-badge">🏆 Score: <span id="hudScore">0</span></div>
     </div>
     <div class="hud-controls">
         <button class="icon-btn" onclick="openShop()" title="Shop">🛒</button>
@@ -49,7 +136,7 @@
 <!-- 1. DECODE VAULT MODAL (API Integration) -->
 <div class="modal-overlay" id="vaultModal">
     <div class="modal-card">
-        <h2 class="modal-title">DECODE VAULT</h2>
+        <h2 class="modal-title">🔐 DECODE VAULT</h2>
         <div class="vault-content">
             <div class="vault-timer-bar" id="vaultTimerDisplay">00:10</div>
             <div class="vault-api-image-container">
@@ -69,7 +156,7 @@
                     <button class="keypad-btn" onclick="appendKey(8)">8</button>
                     <button class="keypad-btn" onclick="appendKey(9)">9</button>
                     <button class="keypad-btn" onclick="appendKey(0)" style="grid-column: span 2;">0</button>
-                    <button class="keypad-btn" onclick="clearKeypad()">C</button>
+                    <button class="keypad-btn clear-btn" onclick="clearKeypad()">C</button>
                     <button class="keypad-btn enter-btn" onclick="submitVaultAnswer()">ENTER</button>
                 </div>
             </div>
@@ -80,7 +167,7 @@
 <!-- 2. PAUSE MENU -->
 <div class="modal-overlay" id="pauseModal">
     <div class="modal-card">
-        <h2 class="modal-title">GAME PAUSED</h2>
+        <h2 class="modal-title">⏸ GAME PAUSED</h2>
         <div class="menu-buttons-vertical">
             <button class="arcade-btn btn-primary" onclick="resumeGame()">Resume Game</button>
             <button class="arcade-btn btn-secondary" onclick="restartGame()">Restart</button>
@@ -94,29 +181,29 @@
 <div class="modal-overlay" id="shopModal">
     <div class="modal-card" style="position: relative;">
         <button class="close-modal-x" onclick="closeShop()">×</button>
-        <h2 class="modal-title">UPGRADE SHOP</h2>
-        <div class="hud-badge" style="justify-content: center; margin-bottom: 10px;">🪙 Coins: <span id="shopCoins">1,500</span></div>
+        <h2 class="modal-title">🛒 UPGRADE SHOP</h2>
+        <div class="hud-badge shop-balance-badge">🪙 Coins: <span id="shopCoins">1,500</span></div>
         <div class="shop-items-grid">
             <div class="shop-card">
                 <div>
                     <h4>Submarine Repair Kit</h4>
                     <p>Restores 50% hull integrity.</p>
                 </div>
-                <button class="arcade-btn btn-primary" style="padding: 8px 16px; font-size: 1rem;" onclick="buyUpgrade('repair')">100 🪙</button>
+                <button class="arcade-btn btn-primary shop-buy-btn" onclick="buyUpgrade('repair')">100 🪙</button>
             </div>
             <div class="shop-card">
                 <div>
                     <h4>API Vault Time Extender</h4>
                     <p>+5 seconds to countdown timer.</p>
                 </div>
-                <button class="arcade-btn btn-primary" style="padding: 8px 16px; font-size: 1rem;" onclick="buyUpgrade('extender')">200 🪙</button>
+                <button class="arcade-btn btn-primary shop-buy-btn" onclick="buyUpgrade('extender')">200 🪙</button>
             </div>
             <div class="shop-card">
                 <div>
                     <h4>Movement Speed Boost</h4>
                     <p>Boosts horizontal speed.</p>
                 </div>
-                <button class="arcade-btn btn-primary" style="padding: 8px 16px; font-size: 1rem;" onclick="buyUpgrade('speed')">250 🪙</button>
+                <button class="arcade-btn btn-primary shop-buy-btn" onclick="buyUpgrade('speed')">250 🪙</button>
             </div>
         </div>
     </div>
@@ -124,8 +211,8 @@
 
 <!-- 4. GAME OVER -->
 <div class="modal-overlay" id="gameOverModal">
-    <div class="modal-card" style="max-width: 820px;">
-        <h2 class="modal-title" style="color: #ef4444; margin-bottom: 20px;">GAME OVER</h2>
+    <div class="modal-card game-over-card">
+        <h2 class="modal-title game-over-heading">GAME OVER</h2>
         <div class="game-over-layout">
             <!-- Left Panel: Stats -->
             <div class="game-over-panel">
@@ -136,18 +223,20 @@
             </div>
             <!-- Right Panel: Leaderboard & Actions -->
             <div class="game-over-panel">
-                <h3 style="font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #fde047; text-align: center;">TOP DIVERS LEADERBOARD</h3>
+                <h3 class="mini-leaderboard-title">🏆 TOP DIVERS LEADERBOARD</h3>
                 <div class="leaderboard-table" id="leaderboardList">
                     <div class="leaderboard-row"><span>Loading database ranks...</span></div>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
-                    <button class="arcade-btn btn-primary" style="padding: 10px; font-size: 1.05rem;" onclick="restartGame()">PLAY AGAIN</button>
-                    <button class="arcade-btn btn-danger" style="padding: 10px; font-size: 1.05rem;" onclick="exitToMenu()">MAIN MENU</button>
+                <div class="game-over-actions">
+                    <button class="arcade-btn btn-primary" onclick="restartGame()">PLAY AGAIN</button>
+                    <button class="arcade-btn btn-danger" onclick="exitToMenu()">MAIN MENU</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<script type="module" src="js/game.js"></script></body>
+<script src="js/cookieHelper.js"></script>
+<script type="module" src="js/game.js"></script>
+</body>
 </html>

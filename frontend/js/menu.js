@@ -1,7 +1,7 @@
-/* Menu navigation, session storage handling, and dynamic effects; implemented with AI assistance */
+/* Menu navigation, cookie session handling, and dynamic effects; implemented with AI assistance */
 // 1. Load Authenticated User Session & Stats
 window.addEventListener('DOMContentLoaded', () => {
-    const username = localStorage.getItem('currentUser');
+    const username = CookieHelper.getCurrentUser();
     if (!username) {
         window.location.href = 'index.html';
         return;
@@ -9,7 +9,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('displayUsername').innerText = username;
 
-    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const userData = CookieHelper.getUserData() || {};
 
     // Populate HUD
     document.getElementById('displayCoins').innerText = userData.coins ?? 0;
@@ -43,8 +43,16 @@ function navigateTo(page) {
     window.location.href = page;
 }
 
-function logoutUser() {
-    localStorage.removeItem('currentUser');
-    localStorage.removeItem('userData');
+async function logoutUser() {
+    try {
+        await fetch('http://localhost:8080/api/auth/logout', {
+            method: 'POST',
+            credentials: 'include'
+        });
+    } catch (err) {
+        console.warn('Backend logout unreachable, clearing client cookies directly.');
+    }
+
+    CookieHelper.clearSession();
     window.location.href = 'index.html';
 }

@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ocean Catch - Main Menu</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
@@ -15,7 +17,18 @@
 <div class="fish fish-1">🐠</div>
 <div class="fish fish-2">🐡</div>
 <div class="fish fish-3">🐬</div>
-<div class="seabed"></div>
+
+<!-- Subtle seabed kelp & sand curve -->
+<div class="seabed">
+    <div class="menu-kelp kelp-left" aria-hidden="true">
+        <span class="kelp-blade kb1"></span>
+        <span class="kelp-blade kb2"></span>
+    </div>
+    <div class="menu-kelp kelp-right" aria-hidden="true">
+        <span class="kelp-blade kb1"></span>
+        <span class="kelp-blade kb3"></span>
+    </div>
+</div>
 
 <!-- Top Player HUD -->
 <header class="top-bar">
@@ -55,8 +68,9 @@
 </main>
 
 <!-- Spacer for Seabed -->
-<div style="height: 40px;"></div>
+<div class="seabed-spacer"></div>
 
+<script src="js/cookieHelper.js"></script>
 <script src="js/menu.js"></script>
 
 </body>
