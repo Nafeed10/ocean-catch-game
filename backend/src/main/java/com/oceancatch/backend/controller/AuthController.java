@@ -29,7 +29,7 @@ public class AuthController {
                 .path("/")
                 .maxAge(maxAgeSeconds)
                 .sameSite("Lax")
-                .httpOnly(false) // Readable by both HTTP requests and frontend cookieHelper.js
+                .httpOnly(false)
                 .build();
     }
 

@@ -1,3 +1,5 @@
+// Initial structure generated with AI; debugging, adjustments, and integration completed with my assistance.
+
 package com.oceancatch.backend.controller;
 
 import com.oceancatch.backend.model.User;
@@ -34,9 +36,23 @@ public class ProfileController {
         String oldUsername = request.get("oldUsername");
         String newUsername = request.get("newUsername");
 
-        boolean updated = userService.updateUsername(oldUsername, newUsername);
+        if (newUsername == null || newUsername.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Please type a new username"));
+        }
+
+        String trimmedNew = newUsername.trim();
+        if (oldUsername != null && trimmedNew.equalsIgnoreCase(oldUsername.trim())) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Please type a new username"));
+        }
+
+        User existingUser = userService.findByUsername(trimmedNew);
+        if (existingUser != null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Username is taken"));
+        }
+
+        boolean updated = userService.updateUsername(oldUsername, trimmedNew);
         if (updated) {
-            String encodedUsername = URLEncoder.encode(newUsername, StandardCharsets.UTF_8);
+            String encodedUsername = URLEncoder.encode(trimmedNew, StandardCharsets.UTF_8);
             ResponseCookie updatedCookie = ResponseCookie.from("oceanCatchUser", encodedUsername)
                     .path("/")
                     .maxAge(86400)
@@ -46,9 +62,9 @@ public class ProfileController {
 
             return ResponseEntity.ok()
                     .header(HttpHeaders.SET_COOKIE, updatedCookie.toString())
-                    .body(Map.of("message", "Username updated successfully", "username", newUsername));
+                    .body(Map.of("message", "Username updated successfully", "username", trimmedNew));
         }
-        return ResponseEntity.badRequest().body(Map.of("message", "Username already taken or invalid"));
+        return ResponseEntity.badRequest().body(Map.of("message", "Username is taken"));
     }
 
     @PutMapping("/update-password")
@@ -57,14 +73,23 @@ public class ProfileController {
         String newPassword = request.get("newPassword");
 
         if (newPassword == null || newPassword.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("message", "Password cannot be empty"));
+            return ResponseEntity.badRequest().body(Map.of("message", "Please type a new password"));
         }
 
-        boolean updated = userService.updatePassword(username, newPassword);
-        if (updated) {
-            return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+        User user = userService.findByUsername(username);
+        if (user == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "User not found"));
         }
-        return ResponseEntity.badRequest().body(Map.of("message", "Failed to update password"));
+
+        try {
+            boolean updated = userService.updatePassword(username, newPassword);
+            if (updated) {
+                return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+            }
+            return ResponseEntity.badRequest().body(Map.of("message", "Failed to update password"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
     }
 
     @DeleteMapping("/clear-data/{username}")

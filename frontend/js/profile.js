@@ -51,17 +51,27 @@ window.closeModal = function(modalId) {
     document.getElementById(modalId).classList.remove('active');
 };
 
-window.submitNewUsername = async function() {
-    const newUsername = document.getElementById('newUsernameInput').value.trim();
-    const oldUsername = CookieHelper.getCurrentUser();
+window.togglePasswordVisibility = function(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
 
-    if (!oldUsername) {
-        window.location.href = 'index.html';
-        return;
-    }
+    const eyeOpen = btn.querySelector('.eye-open');
+    const eyeClosed = btn.querySelector('.eye-closed');
+    const isPassword = input.type === 'password';
 
-    if (!newUsername) {
-        showToast('Please enter a valid username.');
+    input.type = isPassword ? 'text' : 'password';
+    if (eyeOpen) eyeOpen.style.display = isPassword ? 'none' : 'block';
+    if (eyeClosed) eyeClosed.style.display = isPassword ? 'block' : 'none';
+    btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+};
+
+window.submitNewUsername = async function () {
+    const input = document.getElementById('newUsernameInput');
+    const newUsername = input ? input.value.trim() : '';
+    const currentUser = window.CookieHelper ? window.CookieHelper.getCurrentUser() : '';
+
+    if (!newUsername || (currentUser && newUsername.toLowerCase() === currentUser.toLowerCase())) {
+        showToast('Please type a new username');
         return;
     }
 
@@ -70,44 +80,44 @@ window.submitNewUsername = async function() {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ oldUsername, newUsername })
+            body: JSON.stringify({
+                oldUsername: currentUser,
+                newUsername
+            })
         });
 
+        const data = await response.json().catch(() => ({}));
         if (response.ok) {
-            const cachedData = CookieHelper.getUserData() || {};
-            cachedData.username = newUsername;
-            CookieHelper.setUserSession(cachedData);
-
-            document.getElementById('displayUsername').innerText = `USERNAME - ${newUsername}`;
-            document.getElementById('newUsernameInput').value = '';
-            showToast('Username updated successfully!');
+            if (window.CookieHelper && data.username) {
+                window.CookieHelper.setCurrentUser(data.username);
+            }
+            const displayEl = document.getElementById('displayUsername');
+            if (displayEl) displayEl.innerText = `USERNAME - ${newUsername}`;
+            showToast(data.message || 'Username updated successfully');
             closeModal('usernameModal');
         } else {
-            showToast('Username already taken or server error.');
+            showToast(data.message || 'Username is taken');
         }
     } catch (err) {
-        const cachedData = CookieHelper.getUserData() || {};
-        cachedData.username = newUsername;
-        CookieHelper.setUserSession(cachedData);
-
-        document.getElementById('displayUsername').innerText = `USERNAME - ${newUsername}`;
-        showToast('Username updated locally!');
-        closeModal('usernameModal');
+        console.error('Error updating username:', err);
+        showToast('Could not connect to backend server.');
     }
 };
 
-window.submitNewPassword = async function() {
-    const newPassword = document.getElementById('newPasswordInput').value;
-    const confirmPassword = document.getElementById('confirmPasswordInput').value;
-    const username = CookieHelper.getCurrentUser();
+window.submitNewPassword = async function () {
+    const newPassEl = document.getElementById('newPasswordInput');
+    const confirmPassEl = document.getElementById('confirmPasswordInput');
+    const newPassword = newPassEl ? newPassEl.value : '';
+    const confirmPassword = confirmPassEl ? confirmPassEl.value : '';
+    const currentUser = window.CookieHelper ? window.CookieHelper.getCurrentUser() : '';
 
-    if (!username) {
-        window.location.href = 'index.html';
+    if (!newPassword.trim()) {
+        showToast('Please type a new password');
         return;
     }
 
-    if (!newPassword || newPassword !== confirmPassword) {
-        showToast('Passwords do not match or are empty.');
+    if (newPassword !== confirmPassword) {
+        showToast('Passwords do not match');
         return;
     }
 
@@ -116,19 +126,24 @@ window.submitNewPassword = async function() {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ username, newPassword })
+            body: JSON.stringify({
+                username: currentUser,
+                newPassword
+            })
         });
 
+        const data = await response.json().catch(() => ({}));
         if (response.ok) {
-            showToast('Password changed successfully!');
+            if (newPassEl) newPassEl.value = '';
+            if (confirmPassEl) confirmPassEl.value = '';
+            showToast(data.message || 'Password updated successfully');
             closeModal('passwordModal');
-            document.getElementById('newPasswordInput').value = '';
-            document.getElementById('confirmPasswordInput').value = '';
         } else {
-            showToast('Failed to update password.');
+            showToast(data.message || 'Please type a new password');
         }
     } catch (err) {
-        showToast('Server connection error while updating password.');
+        console.error('Error updating password:', err);
+        showToast('Could not connect to backend server.');
     }
 };
 

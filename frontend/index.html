@@ -4,20 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ocean Catch - Authentication</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
-<!-- Login and registration frontend interface implemented by me, with AI assistance for drafting layout and fetch requests -->
 <!-- Ambient Light Rays & Swimming Life -->
 <div class="sunbeams"></div>
 <div class="bubbles-container" id="bubblesContainer"></div>
 <div class="fish fish-1">🐠</div>
 <div class="fish fish-2">🐡</div>
 
+<div class="seabed">
+    <div class="auth-kelp kelp-left" aria-hidden="true">
+        <span class="kelp-blade kb1"></span>
+        <span class="kelp-blade kb2"></span>
+    </div>
+    <div class="auth-kelp kelp-right" aria-hidden="true">
+        <span class="kelp-blade kb1"></span>
+        <span class="kelp-blade kb3"></span>
+    </div>
+</div>
+
 <div class="auth-container">
     <h1>Ocean Catch</h1>
-    <div class="subtitle-tag">Diver Authentication Portal</div>
+    <div class="subtitle-tag">✨ Diver Authentication Portal ✨</div>
 
     <div class="tab-buttons">
         <button id="loginTabBtn" class="tab-btn active" onclick="switchTab('login')">LOGIN</button>
@@ -29,10 +41,22 @@
         <div class="form-group">
             <input type="text" id="loginUsername" placeholder="Enter username" required>
         </div>
-        <div class="form-group">
+        <div class="form-group password-wrapper">
             <input type="password" id="loginPassword" placeholder="Enter password" required>
+            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password" title="Show/Hide password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+            </button>
         </div>
-        <button type="submit" class="submit-btn">Dive In</button>
+        <button type="submit" class="submit-btn">▶ Dive In</button>
     </form>
 
     <!-- Register Form -->
@@ -40,19 +64,44 @@
         <div class="form-group">
             <input type="text" id="regUsername" placeholder="Choose username" required>
         </div>
-        <div class="form-group">
+        <div class="form-group password-wrapper">
             <input type="password" id="regPassword" placeholder="Create password" required>
+            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show password" title="Show/Hide password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+            </button>
         </div>
-        <div class="form-group">
+        <div class="form-group password-wrapper">
             <input type="password" id="regConfirmPassword" placeholder="Confirm password" required>
+            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regConfirmPassword', this)" aria-label="Show password" title="Show/Hide password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+            </button>
         </div>
-        <button type="submit" class="submit-btn">Register Diver</button>
+        <button type="submit" class="submit-btn">🤿 Register Diver</button>
     </form>
 
     <div id="messageArea"></div>
 </div>
 
 <script src="js/cookieHelper.js"></script>
+<script src="js/bgMusic.js"></script>
 <script src="js/auth.js"></script>
 </body>
 </html>

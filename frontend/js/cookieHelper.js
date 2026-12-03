@@ -1,3 +1,5 @@
+// Initial structure generated with AI; debugging, adjustments, and integration completed with my assistance.
+
 // Centralized Cookie Session Manager
 
 const CookieHelper = {

@@ -1,3 +1,5 @@
+/* Styling generated with AI assistance; adjusted and tuned manually */
+
 :root {
     --ocean-top: #4cc9f0;
     --ocean-mid: #1d9bf0;
@@ -96,7 +98,7 @@ body {
     100% { transform: skewX(6deg) translateX(18px); opacity: 1; }
 }
 
-/* --- Moving Marine Life Silhouettes --- */
+/* --- Moving Marine Life --- */
 .ambient-ocean-life {
     position: absolute;
     inset: 0;

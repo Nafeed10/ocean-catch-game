@@ -1,3 +1,5 @@
+// Initial code generated with AI assistance; debugged, refined, and integrated into the app by me.
+
 package com.oceancatch.backend.service;
 
 import com.oceancatch.backend.model.User;
@@ -19,6 +21,16 @@ public class UserServiceImpl implements UserService {
 
     private boolean isBcryptHash(String value) {
         return value != null && value.matches("^\\$2[aby]\\$\\d{2}\\$.{53}$");
+    }
+
+    private boolean matchesStoredPassword(String rawPassword, String storedPassword) {
+        if (rawPassword == null || storedPassword == null) {
+            return false;
+        }
+        if (isBcryptHash(storedPassword)) {
+            return passwordEncoder.matches(rawPassword, storedPassword);
+        }
+        return storedPassword.equals(rawPassword);
     }
 
     @Override
@@ -53,7 +65,6 @@ public class UserServiceImpl implements UserService {
                     return user;
                 }
             } else if (storedPassword != null && storedPassword.equals(password)) {
-                // Upgrade legacy plain-text test account to BCrypt hash on valid login
                 user.setPassword(passwordEncoder.encode(password));
                 return userRepository.save(user);
             }
@@ -106,6 +117,9 @@ public class UserServiceImpl implements UserService {
         Optional<User> optionalUser = userRepository.findByUsername(username);
         if (optionalUser.isPresent()) {
             User user = optionalUser.get();
+            if (matchesStoredPassword(newPassword, user.getPassword())) {
+                throw new IllegalArgumentException("Please type a new password");
+            }
             user.setPassword(passwordEncoder.encode(newPassword));
             userRepository.save(user);
             return true;

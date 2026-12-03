@@ -17,12 +17,12 @@
 </div>
 <div class="bubbles-container" id="bubblesContainer"></div>
 
-<!-- Layered Underwater Marine Life Silhouettes -->
+<!-- Layered Underwater Marine Life -->
 <div class="ambient-ocean-life" aria-hidden="true">
     <!-- Far background ridge -->
     <div class="deep-reef-silhouette"></div>
 
-    <!-- Cruising Shark (Left to Right) -->
+    <!-- Cruising Shark -->
     <svg class="marine-silhouette shark-1" viewBox="0 0 220 80" fill="currentColor">
         <path d="M12,42 L0,24 L18,36 L44,35 C68,26 88,24 106,24 L120,4 L132,24 C162,26 192,33 216,42 C192,50 165,54 136,55 L122,68 L115,55 C92,55 68,52 44,47 L18,48 L0,60 Z"/>
     </svg>
@@ -107,6 +107,7 @@
         <div class="hud-badge">🪙 <span id="hudCoins">1,500</span></div>
         <div class="hud-badge">❤️ <span id="hudHealth">100%</span></div>
         <div class="hud-badge">🏆 Score: <span id="hudScore">0</span></div>
+        <div class="hud-badge" id="hudSeaState">🌊 Sea: Calm • 1.0x</div>
     </div>
     <div class="hud-controls">
         <button class="icon-btn" onclick="openShop()" title="Shop">🛒</button>
@@ -237,6 +238,7 @@
 </div>
 
 <script src="js/cookieHelper.js"></script>
+<script src="js/bgMusic.js"></script>
 <script type="module" src="js/game.js"></script>
 </body>
 </html>

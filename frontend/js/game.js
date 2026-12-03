@@ -1,4 +1,5 @@
-import { fetchVaultPuzzle } from './apiService.js';
+import { fetchVaultPuzzle, createOfflineVaultPuzzle } from './fishApiService.js';
+import { fetchMarineConditions } from './marineApiService.js';
 
 let gameState = {
     username: '',
@@ -17,11 +18,16 @@ let gameState = {
     vaultTimeBonus: 0,
     vaultTimeRemaining: 10,
     vaultTimerInterval: null,
-    correctVaultAnswer: null
+    correctVaultAnswer: null,
+    seaScoreMultiplier: 1.0,
+    seaFallFactor: 1.0,
+    lastSeaCondition: ''
 };
 
 let activeItems = [];
 let lastSpawnTime = 0;
+let marinePollInterval = null;
+let vaultSessionId = 0;
 
 // Web Audio API Sound Synthesizer
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -91,6 +97,28 @@ function showToast(message) {
     }, 2500);
 }
 
+async function initMarineWeather(isLiveRefresh = false) {
+    const seaBadge = document.getElementById('hudSeaState');
+    const marine = await fetchMarineConditions();
+
+    gameState.seaScoreMultiplier = marine.scoreMultiplier;
+    gameState.seaFallFactor = marine.fallSpeedFactor;
+
+    // Immediately adjust falling speeds of items currently on screen
+    for (const item of activeItems) {
+        item.speed = item.baseSpeed * gameState.seaFallFactor;
+    }
+
+    if (seaBadge) {
+        seaBadge.innerText = `🌊 ${marine.zoneName}: ${marine.condition} (${marine.waveHeight}m) • ${marine.scoreMultiplier}x`;
+    }
+
+    if (isLiveRefresh && gameState.lastSeaCondition && gameState.lastSeaCondition !== marine.condition) {
+        showToast(`🌊 Entered ${marine.zoneName}: ${marine.condition} Seas (${marine.fallSpeedFactor}x Speed, ${marine.scoreMultiplier}x Pts)`);
+    }
+    gameState.lastSeaCondition = marine.condition;
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     const storedUser = window.CookieHelper ? window.CookieHelper.getCurrentUser() : null;
     if (storedUser) {
@@ -101,6 +129,15 @@ window.addEventListener('DOMContentLoaded', () => {
 
     updateHUD();
     generateBubbles();
+    initMarineWeather(false);
+
+    // Fetch live marine conditions every 5 seconds while playing
+    marinePollInterval = setInterval(() => {
+        if (!gameState.isPaused && !gameState.isGameOver && !gameState.isVaultActive) {
+            initMarineWeather(true);
+        }
+    }, 5000);
+
     initGameEngine();
 });
 
@@ -178,14 +215,14 @@ function initGameEngine() {
     requestAnimationFrame(gameLoop);
 }
 
-function startMove(dir) {
+window.startMove = function(dir) {
     if (dir === 'left') moveLeft = true;
     if (dir === 'right') moveRight = true;
-}
-function stopMove(dir) {
+};
+window.stopMove = function(dir) {
     if (dir === 'left') moveLeft = false;
     if (dir === 'right') moveRight = false;
-}
+};
 
 function spawnGameItem() {
     const arena = document.getElementById('gameArena');
@@ -221,14 +258,14 @@ function spawnGameItem() {
     itemEl.style.top = `${startY}px`;
     arena.appendChild(itemEl);
 
-    const baseSpeed = Math.random() * 0.6 + 1.1;
-    const speedBoost = Math.min(1.2, gameState.itemsCaught * 0.03);
+    const rawBaseSpeed = (Math.random() * 0.6 + 1.1) + Math.min(1.2, gameState.itemsCaught * 0.03);
 
     activeItems.push({
         element: itemEl,
         x: randomX,
         y: startY,
-        speed: baseSpeed + speedBoost,
+        baseSpeed: rawBaseSpeed,
+        speed: rawBaseSpeed * gameState.seaFallFactor,
         type: selected.type
     });
 }
@@ -269,11 +306,11 @@ function handleItemCatch(type) {
     gameState.itemsCaught++;
     if (type === 'coin') {
         gameState.coins += 50;
-        gameState.score += 100;
+        gameState.score += Math.round(100 * gameState.seaScoreMultiplier);
         playSound('coin');
     } else if (type === 'gem') {
         gameState.coins += 150;
-        gameState.score += 300;
+        gameState.score += Math.round(300 * gameState.seaScoreMultiplier);
         playSound('gem');
     } else if (type === 'toxic') {
         gameState.toxicsHit++;
@@ -297,51 +334,88 @@ function handleItemCatch(type) {
 }
 
 async function triggerApiVaultModal() {
+    if (gameState.isVaultActive || gameState.isGameOver) return;
+
     gameState.isVaultActive = true;
+    const currentSession = ++vaultSessionId;
+
     const modal = document.getElementById('vaultModal');
     const vaultImg = document.getElementById('vaultImage');
     const answerInput = document.getElementById('vaultAnswerInput');
     const questionPrompt = document.getElementById('vaultQuestionPrompt');
     const timerBar = document.getElementById('vaultTimerDisplay');
 
+    if (gameState.vaultTimerInterval) {
+        clearInterval(gameState.vaultTimerInterval);
+        gameState.vaultTimerInterval = null;
+    }
+
+    gameState.correctVaultAnswer = null;
+
     if (vaultImg) {
+        vaultImg.onload = null;
         vaultImg.onerror = null;
         vaultImg.src = '';
     }
     if (answerInput) answerInput.value = '';
     if (questionPrompt) questionPrompt.innerText = 'Fetching new puzzle...';
-    if (timerBar) timerBar.innerText = 'Loading...'; // Pauses the timer display until image finishes loading
+    if (timerBar) timerBar.innerText = 'Loading...';
     if (modal) modal.classList.add('active');
 
     const puzzle = await fetchVaultPuzzle();
+
+    if (currentSession !== vaultSessionId || !gameState.isVaultActive || gameState.isGameOver) {
+        return;
+    }
 
     gameState.correctVaultAnswer = puzzle.correctAnswer;
     if (questionPrompt) questionPrompt.innerText = puzzle.prompt;
 
     if (vaultImg) {
-        // Fallback timer safeguard if image takes longer than 2.5 seconds to load
-        const imageTimeout = setTimeout(() => {
-            if (gameState.isVaultActive) {
-                console.warn('Vault image load took too long, starting timer with current state.');
-                startVaultTimer();
-            }
-        }, 2500);
+        let timerStarted = false;
 
-        // This part is used to start the 10-second countdown timer once the puzzle image has successfully loaded!
-        vaultImg.onload = () => {
+        const beginTimerOnce = () => {
+            if (timerStarted || currentSession !== vaultSessionId || !gameState.isVaultActive) return;
+            timerStarted = true;
             clearTimeout(imageTimeout);
-            startVaultTimer();
+            startVaultTimer(currentSession);
+        };
+
+        // Fallback timer safeguard if external image takes longer than 5 seconds to load
+        const imageTimeout = setTimeout(() => {
+            if (!timerStarted && currentSession === vaultSessionId && gameState.isVaultActive) {
+                console.warn('Vault image load took too long, switching to local offline puzzle.');
+                const offlineFallback = createOfflineVaultPuzzle();
+                gameState.correctVaultAnswer = offlineFallback.correctAnswer;
+                if (questionPrompt) questionPrompt.innerText = offlineFallback.prompt;
+                vaultImg.src = offlineFallback.imageUrl;
+                beginTimerOnce();
+            }
+        }, 5000);
+
+        vaultImg.onload = () => {
+            if (currentSession === vaultSessionId) {
+                beginTimerOnce();
+            }
         };
 
         vaultImg.onerror = () => {
-            clearTimeout(imageTimeout);
-            vaultImg.src = 'https://www.sanfoh.com/uob/fish/data/ch_400c88_233033_006x003.png';
-            startVaultTimer();
+            if (currentSession !== vaultSessionId) return;
+            if (vaultImg.dataset.fallbackApplied !== '1') {
+                vaultImg.dataset.fallbackApplied = '1';
+                const offlineFallback = createOfflineVaultPuzzle();
+                gameState.correctVaultAnswer = offlineFallback.correctAnswer;
+                if (questionPrompt) questionPrompt.innerText = offlineFallback.prompt;
+                vaultImg.src = offlineFallback.imageUrl;
+            } else {
+                beginTimerOnce();
+            }
         };
 
+        vaultImg.dataset.fallbackApplied = '0';
         vaultImg.src = puzzle.imageUrl;
     } else {
-        startVaultTimer();
+        startVaultTimer(currentSession);
     }
 }
 
@@ -349,7 +423,7 @@ async function triggerApiVaultModal() {
 window.appendKey = function(num) {
     const input = document.getElementById('vaultAnswerInput');
     if (input) {
-        input.value += num;
+        input.value += String(num);
     }
 };
 
@@ -361,25 +435,41 @@ window.clearKeypad = function() {
 };
 
 window.submitVaultAnswer = function() {
-    const inputEl = document.getElementById('vaultAnswerInput');
-    const inputVal = inputEl ? parseInt(inputEl.value, 10) : NaN;
-    if (gameState.vaultTimerInterval) clearInterval(gameState.vaultTimerInterval);
+    if (!gameState.isVaultActive) return;
 
-    if (inputVal === gameState.correctVaultAnswer) {
+    const inputEl = document.getElementById('vaultAnswerInput');
+    const rawText = inputEl ? inputEl.value.trim() : '';
+    const inputVal = rawText !== '' ? parseInt(rawText, 10) : NaN;
+    const expectedVal = gameState.correctVaultAnswer;
+
+    if (gameState.vaultTimerInterval) {
+        clearInterval(gameState.vaultTimerInterval);
+        gameState.vaultTimerInterval = null;
+    }
+
+    const isCorrect =
+        typeof expectedVal === 'number' &&
+        !Number.isNaN(expectedVal) &&
+        !Number.isNaN(inputVal) &&
+        inputVal === expectedVal;
+
+    closeVaultModal();
+
+    if (isCorrect) {
         playSound('success');
-        gameState.score += 1000;
+        const bonusPts = Math.round(1000 * gameState.seaScoreMultiplier);
+        gameState.score += bonusPts;
         gameState.coins += 300;
         gameState.vaultsDecoded++;
         activateShieldBuff();
-        showToast('Vault Decoded! +1000 Pts, +300 Coins & 10s Shield');
-        closeVaultModal();
+        showToast(`Vault Decoded! +${bonusPts} Pts, +300 Coins & 10s Shield`);
+        updateHUD();
     } else {
         playSound('toxic');
-        showToast('Wrong Answer! Game Over.');
-        closeVaultModal();
+        showToast(`Wrong Answer! (Expected ${expectedVal})`);
+        updateHUD();
         triggerGameOver();
     }
-    updateHUD();
 };
 
 function activateShieldBuff() {
@@ -392,33 +482,46 @@ function activateShieldBuff() {
     }, 10000);
 }
 
-function startVaultTimer() {
-    if (gameState.vaultTimerInterval) clearInterval(gameState.vaultTimerInterval);
+function startVaultTimer(sessionId = vaultSessionId) {
+    if (gameState.vaultTimerInterval) {
+        clearInterval(gameState.vaultTimerInterval);
+        gameState.vaultTimerInterval = null;
+    }
 
     gameState.vaultTimeRemaining = 10 + gameState.vaultTimeBonus;
     const timerBar = document.getElementById('vaultTimerDisplay');
-    if (timerBar) timerBar.innerText = `00:${gameState.vaultTimeRemaining < 10 ? '0' : ''}${gameState.vaultTimeRemaining}`;
+    if (timerBar) {
+        timerBar.innerText = `00:${gameState.vaultTimeRemaining < 10 ? '0' : ''}${gameState.vaultTimeRemaining}`;
+    }
 
     gameState.vaultTimerInterval = setInterval(() => {
-        if (!gameState.isVaultActive) {
+        if (sessionId !== vaultSessionId || !gameState.isVaultActive) {
             clearInterval(gameState.vaultTimerInterval);
+            gameState.vaultTimerInterval = null;
             return;
         }
 
         gameState.vaultTimeRemaining--;
-        if (timerBar) timerBar.innerText = `00:${gameState.vaultTimeRemaining < 10 ? '0' : ''}${Math.max(0, gameState.vaultTimeRemaining)}`;
+        if (timerBar) {
+            timerBar.innerText = `00:${gameState.vaultTimeRemaining < 10 ? '0' : ''}${Math.max(0, gameState.vaultTimeRemaining)}`;
+        }
 
         if (gameState.vaultTimeRemaining <= 0) {
             clearInterval(gameState.vaultTimerInterval);
-            showToast('Time Expired!');
+            gameState.vaultTimerInterval = null;
             closeVaultModal();
+            showToast('Time Expired!');
             triggerGameOver();
         }
     }, 1000);
 }
 
 function closeVaultModal() {
-    if (gameState.vaultTimerInterval) clearInterval(gameState.vaultTimerInterval);
+    vaultSessionId++;
+    if (gameState.vaultTimerInterval) {
+        clearInterval(gameState.vaultTimerInterval);
+        gameState.vaultTimerInterval = null;
+    }
     const modal = document.getElementById('vaultModal');
     if (modal) modal.classList.remove('active');
     gameState.isVaultActive = false;
@@ -534,6 +637,7 @@ window.buyUpgrade = function(type) {
 async function triggerGameOver() {
     if (gameState.isGameOver) return;
     gameState.isGameOver = true;
+    if (marinePollInterval) clearInterval(marinePollInterval);
 
     await saveProgress();
 

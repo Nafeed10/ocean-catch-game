@@ -1,8 +1,3 @@
-/*
-  Component: Leaderboard Page Engine
-  Notes: Fetches global rankings asynchronously from the Spring Boot backend and renders them.
-*/
-
 document.addEventListener('DOMContentLoaded', () => {
     fetchAndRenderGlobalLeaderboard();
 });

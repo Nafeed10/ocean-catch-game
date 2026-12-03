@@ -12,7 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.toggleBackgroundMusic = function() {
     const isChecked = document.getElementById('musicToggle').checked;
-    CookieHelper.setCookie('musicEnabled', String(isChecked), 30);
+
+    if (window.BgMusic) {
+        window.BgMusic.setEnabled(isChecked);
+    } else {
+        CookieHelper.setCookie('musicEnabled', String(isChecked), 30);
+    }
+
     showToast(isChecked ? 'Background Music Enabled' : 'Background Music Muted');
 };
 

@@ -1,8 +1,10 @@
+// Initial structure generated with AI; debugging, adjustments, and integration completed with my assistance.
+
 const API_BASE_URL = 'http://localhost:8080/api/auth';
 
 // Bubbles & active session check on load
 window.addEventListener('DOMContentLoaded', () => {
-    // If user already has an active session cookie, go straight to menu
+    // If user already has an active session cookie it will go the menu page
     if (CookieHelper.getCurrentUser()) {
         window.location.href = 'menu.html';
         return;
@@ -21,6 +23,20 @@ window.addEventListener('DOMContentLoaded', () => {
         container.appendChild(bubble);
     }
 });
+
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    const eyeOpen = btn.querySelector('.eye-open');
+    const eyeClosed = btn.querySelector('.eye-closed');
+    const isPassword = input.type === 'password';
+
+    input.type = isPassword ? 'text' : 'password';
+    if (eyeOpen) eyeOpen.style.display = isPassword ? 'none' : 'block';
+    if (eyeClosed) eyeClosed.style.display = isPassword ? 'block' : 'none';
+    btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+}
 
 function switchTab(tab) {
     const loginForm = document.getElementById('loginForm');

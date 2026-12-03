@@ -443,6 +443,44 @@ body.ocean-bg {
     box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
 }
 
+/* --- Password Visibility Eye Toggle --- */
+.password-wrapper {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+.password-wrapper .modal-input {
+    margin-bottom: 0;
+    padding-right: 46px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #475569;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.toggle-password:hover {
+    color: #0284c7;
+    background: rgba(2, 132, 199, 0.1);
+}
+
+.toggle-password svg {
+    width: 20px;
+    height: 20px;
+}
+
 .modal-actions {
     display: flex;
     flex-direction: column;
